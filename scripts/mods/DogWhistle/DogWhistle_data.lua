@@ -1,5 +1,7 @@
 local mod = get_mod("DogWhistle")
 local Breeds = require("scripts/settings/breed/breeds")
+local Archetypes = require("scripts/settings/archetype/archetypes")
+-- pulling class fromm archetypes own list. see class sections. 
 
 -- Auto-populated settings
 local elites = {
@@ -61,6 +63,15 @@ end
 sort_with_toggle_first(elites)
 sort_with_toggle_first(specials)
 sort_with_toggle_first(monsters)
+
+-- Build the class dropdown from the game's own archetype list so new classes (e.g. Sisters Novitiate)
+-- appear automatically. IDs are derived the same way as in DogWhistle.lua / DogWhistle_localization.lua.
+local archetype_options = {}
+for class, _ in pairs(Archetypes) do
+    local id = string.match(class, "([^_]+)") -- zealot_archetype -> zealot, etc.
+    archetype_options[#archetype_options + 1] = { value = id, text = id }
+end
+table.sort(archetype_options, function(a, b) return a.value < b.value end)
 
 -- Manual settings
 local widgets = {
@@ -202,14 +213,9 @@ local widgets = {
                 setting_id    = "filter_archetype",
                 type          = "dropdown",
                 default_value = "adamant",
-                options       = {
-                    { value = "adamant", text = "adamant" },
-                    { value = "ogryn", text = "ogryn" },
-                    { value = "psyker", text = "psyker" },
-                    { value = "veteran", text = "veteran" },
-                    { value = "zealot", text = "zealot" },
-                }
+                options       = archetype_options,
             },
+			-- pulling archetypes from archetype_options to allow sisters class and future class flexibility.
             {
                 setting_id    = "filter_target",
                 type          = "dropdown",
